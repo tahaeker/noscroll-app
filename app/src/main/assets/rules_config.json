@@ -1,0 +1,153 @@
+{
+  "youtube": {
+    "package_name": "com.google.android.youtube",
+    "shorts_tab_identifiers": ["shorts", "kısa video", "kısa videolar"],
+    "home_button_identifiers": ["ana sayfa", "home", "giriş"],
+    "back_button_identifiers": ["geri", "back", "navigate up", "yukarı git"],
+    "reel_container_patterns": [
+      "reel_player",
+      "reel_watch_fragment",
+      "reel_watch_player",
+      "reel_recycler",
+      "reel_video_view",
+      "reel_root",
+      "reel_page",
+      "reel_item",
+      "reel_viewer",
+      "reel_view",
+      "reel_body",
+      "reel_app_bar",
+      "reel_controls",
+      "reel_meta_data",
+      "reel_player_overlay",
+      "reel_player_page_item",
+      "reel_swipe_layout",
+      "reel_pager",
+      "shorts_container",
+      "shorts_player",
+      "shorts_reel_recycler",
+      "shorts_surface_view",
+      "shorts_video_player",
+      "shorts_overlay",
+      "shorts_player_overlay",
+      "shorts_player_view",
+      "shorts_view",
+      "reel_overlay",
+      "reel_channel_title",
+      "reel_sound_by_artist",
+      "reel_pivot_button",
+      "reel_like_button",
+      "reel_dislike_button",
+      "reel_comment_button",
+      "reel_remix_button",
+      "reel_share_button"
+    ],
+    "normal_watch_view_patterns": [
+      "watch_player",
+      "watch_panel",
+      "watch_next_fragment",
+      "watch_below_the_player",
+      "movie_player",
+      "watch_swipey_layout",
+      "watch_outer_layout",
+      "video_player_screen",
+      "next_gen_watch_layout"
+    ]
+  },
+  "instagram": {
+    "package_name": "com.instagram.android",
+    "reels_tab_identifiers": ["reels", "makaralar"],
+    "home_tab_identifiers": ["ana sayfa", "home", "akış", "feed"],
+    "container_patterns": [
+      "clips_viewer",
+      "clips_video_container",
+      "clips_swipe_refresh_layout",
+      "clips_viewer_view_pager",
+      "clips_item_container",
+      "clips_viewer_container"
+    ],
+    "story_veto_patterns": [
+      "reel_viewer",
+      "story_viewer",
+      "story_progress",
+      "stories_viewer",
+      "reel_tray",
+      "stories",
+      "story_item",
+      "reel_item",
+      "story_reply",
+      "message_composer"
+    ],
+    "story_text_veto_identifiers": [
+      "mesaj gönder",
+      "send message",
+      "hikayeye yanıt",
+      "reply to story",
+      "hikayesi",
+      "'s story",
+      "hikaye paylaş"
+    ],
+    "metadata_identifiers": [
+      "reels'i remixle",
+      "remix this reel",
+      "reels videosu",
+      "reels player"
+    ],
+    "back_button_identifiers": ["geri", "back", "kapat", "close"]
+  },
+  "browser": {
+    "browser_packages": [
+      "com.android.chrome",
+      "com.brave.browser",
+      "com.sec.android.app.sbrowser",
+      "org.mozilla.firefox",
+      "com.opera.browser",
+      "com.opera.mini.native",
+      "com.mi.globalbrowser",
+      "com.microsoft.emmx",
+      "com.vivaldi.browser"
+    ],
+    "url_bar_patterns": [
+      "url_bar",
+      "location_bar",
+      "address_bar",
+      "search_box",
+      "omnibox",
+      "url",
+      "location"
+    ],
+    "domain_keywords": ["instagram.com", "youtube.com", "youtu.be"],
+    "reels_indicators": [
+      "reels videosu",
+      "reels video",
+      "watch reels",
+      "reels • instagram",
+      "instagram • reels",
+      "reels izle",
+      "reels player",
+      "instagram reels",
+      "makaralar videosu"
+    ],
+    "shorts_indicators": [
+      "shorts - youtube",
+      "shorts • youtube"
+    ]
+  },
+  "tiktok": {
+    "package_names": [
+      "com.zhiliaoapp.musically",
+      "com.ss.android.ugc.trill"
+    ],
+    "container_patterns": [
+      "viewpager",
+      "feed_view_pager",
+      "player_view",
+      "video_view",
+      "main_fragment_view_pager",
+      "vertical_view_pager",
+      "scroll_switch_view"
+    ],
+    "tab_identifiers": ["akış", "feed", "for you", "sizin için", "takip edilenler", "following"],
+    "close_button_identifiers": ["kapat", "close", "geri", "back"]
+  }
+}

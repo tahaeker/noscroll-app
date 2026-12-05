@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#10B981</color>
+    <color name="primary_variant">#059669</color>
+    <color name="on_primary">#062118</color>
+
+    <color name="status_active">#34D399</color>
+    <color name="status_active_container">#10261E</color>
+    <color name="status_active_stroke">#1E4D3B</color>
+
+    <color name="status_inactive">#F87171</color>
+    <color name="status_inactive_container">#2A1414</color>
+    <color name="status_inactive_stroke">#522323</color>
+
+    <color name="background">#090C0B</color>
+    <color name="surface">#141B18</color>
+    <color name="text_primary">#F1F5F3</color>
+    <color name="text_secondary">#94A39C</color>
+    <color name="text_tertiary">#62706A</color>
+</resources>

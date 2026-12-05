@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="NoScroll Logo">
+  <defs>
+    <radialGradient id="obsidianBg" cx="50%" cy="42%" r="64%">
+      <stop offset="0%" stop-color="#13251F" />
+      <stop offset="72%" stop-color="#0A100E" />
+      <stop offset="100%" stop-color="#070A09" />
+    </radialGradient>
+    <linearGradient id="rimStroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.16" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Squircle Surface -->
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#obsidianBg)" stroke="url(#rimStroke)" stroke-width="1.5" />
+
+  <!-- Subtle Focus Halo Ring -->
+  <circle cx="60" cy="60" r="32" fill="none" stroke="#34D399" stroke-width="1.6" stroke-opacity="0.22" />
+
+  <!-- Vertical Short-Feed Frame (Top Arch - Interrupted) -->
+  <path
+    d="M45.5,50 L45.5,41 C45.5,37.3 48.5,34.3 52.2,34.3 L67.8,34.3 C71.5,34.3 74.5,37.3 74.5,41 L74.5,50"
+    fill="none"
+    stroke="#E8F0EC"
+    stroke-width="4.8"
+    stroke-linecap="round"
+    stroke-linejoin="round" />
+
+  <!-- Vertical Short-Feed Frame (Bottom Arch - Interrupted) -->
+  <path
+    d="M74.5,70 L74.5,79 C74.5,82.7 71.5,85.7 67.8,85.7 L52.2,85.7 C48.5,85.7 45.5,82.7 45.5,79 L45.5,70"
+    fill="none"
+    stroke="#E8F0EC"
+    stroke-width="4.8"
+    stroke-linecap="round"
+    stroke-linejoin="round" />
+
+  <!-- Emerald Horizon Cut -->
+  <line x1="34" y1="60" x2="51.5" y2="60" stroke="#34D399" stroke-width="5.2" stroke-linecap="round" />
+  <line x1="68.5" y1="60" x2="86" y2="60" stroke="#34D399" stroke-width="5.2" stroke-linecap="round" />
+
+  <!-- Calm Focus Core Dot -->
+  <circle cx="60" cy="60" r="5" fill="#34D399" />
+</svg>

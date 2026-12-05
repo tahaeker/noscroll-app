@@ -1,0 +1,69 @@
+<resources>
+    <string name="app_name">NoScroll</string>
+    <string name="accessibility_service_description">YouTube Shorts, Instagram Reels, Web ve TikTok akışlarını otomatik olarak engelleyip ana sayfaya yönlendiren güvenli ve %100 yerel erişilebilirlik servisi. İnternet erişimi ve veri kaydı yoktur.</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_name">NoScroll Koruma Durumu</string>
+    <string name="widget_description">NoScroll koruma durumunu ve kurtarılan odak süresini ana ekrandan takip edin.</string>
+
+    <!-- UI Strings -->
+    <string name="service_active_title">NoScroll Koruması Aktif</string>
+    <string name="service_active_desc">Shorts, Reels ve dikey video akışları tespit edildiğinde anında engellenip güvenli alana yönlendiriliyor.</string>
+
+    <string name="service_inactive_title">NoScroll Koruması Kapalı</string>
+    <string name="service_inactive_desc">Dikey video tuzaklarını engelleyebilmek için lütfen Erişilebilirlik iznini etkinleştirin.</string>
+
+    <string name="btn_enable_service">Erişilebilirlik İzni Ver</string>
+    <string name="btn_open_settings">Erişilebilirlik Ayarlarını Aç</string>
+
+    <string name="toast_enable_hint">Listeden \'NoScroll\' servisini bulup aktif edin.</string>
+    <string name="error_cannot_open_settings">İlgili ayarlar sayfası doğrudan açılamadı. Lütfen Uygulama Bilgisi ekranından kontrol edin.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Kurulum Adımları</string>
+    <string name="onboarding_subtitle">Kesintisiz koruma için 3 adımı tamamlayın</string>
+    <string name="step_accessibility_title">1. Erişilebilirlik Servisi</string>
+    <string name="step_accessibility_desc">Akışları yerel olarak tespit etmek için gereklidir.</string>
+    <string name="step_notification_title">2. Ön Plan Bildirim İzni</string>
+    <string name="step_notification_desc">Sistemin servisi kapatmasını önlemek için gereklidir.</string>
+    <string name="step_battery_title">3. Pil &amp; Arka Plan Koruması</string>
+    <string name="step_battery_desc">Cihazınızın pil yönetiminin servisi kapatmasını önler.</string>
+    <string name="step_status_done">Tamamlandı</string>
+    <string name="step_status_action">Ayarla</string>
+
+    <!-- Focus Metrics -->
+    <string name="metrics_card_title">Kurtarılan Zaman &amp; Odak Takibi</string>
+    <string name="metrics_blocked_label">Engellenen Oturum</string>
+    <string name="metrics_time_saved_label">Kurtarılan Zaman</string>
+    <string name="metrics_description">Ardışık çıkış hamleleri tek oturum (15 sn penceresi) sayılır; her oturum ~30 saniye olarak hesaplanır.</string>
+
+    <!-- Platform Controls -->
+    <string name="platform_toggles_title">Platform Koruma Ayarları</string>
+    <string name="toggle_youtube_title">YouTube Shorts</string>
+    <string name="toggle_youtube_desc">Shorts sekmesini ve video oynatıcısını engeller</string>
+    <string name="toggle_instagram_title">Instagram Reels</string>
+    <string name="toggle_instagram_desc">Reels sekmesini ve tam ekran klipleri engeller</string>
+    <string name="toggle_browser_title">Web Tarayıcıları</string>
+    <string name="toggle_browser_desc">Chrome, Firefox, Brave üzerinde web Shorts/Reels akışlarını engeller</string>
+    <string name="toggle_tiktok_title">TikTok</string>
+    <string name="toggle_tiktok_desc">TikTok dikey video akışlarını ve akış sekmelerini engeller</string>
+
+    <!-- Privacy -->
+    <string name="privacy_card_title">Sıfır İzin, %100 Yerel Gizlilik</string>
+    <string name="privacy_card_badge">İNTERNET İZNİ YOK</string>
+    <string name="privacy_card_desc">Uygulamada android.permission.INTERNET izni KESİNLİKLE bulunmamaktadır. Hiçbir analiz, telemetri veya içerik verisi cihazınızdan dışarı çıkamaz. Tüm tespit ve sayaçlar %100 yerel çalışır.</string>
+    <string name="privacy_note">NoScroll tamamen çevrimdışı ve yerel çalışır. Sıfır veri transferi.</string>
+
+    <!-- Background & Battery -->
+    <string name="battery_protection_title">Arka Plan &amp; Pil Dayanıklılığı</string>
+    <string name="battery_status_active">Pil Koruması: Kısıtlama Yok (Tam Koruma)</string>
+    <string name="battery_status_inactive">Pil Koruması: Kısıtlı (Servis Kapanabilir)</string>
+    <string name="battery_active_desc">Pil optimizasyonu devre dışı bırakıldı. Koruma servisi arka planda kesintisiz çalışabilir.</string>
+    <string name="battery_inactive_desc">Servisin arka planda kapatılmaması için Pil ayarını \'Kısıtlanmamış\' olarak ayarlayın.</string>
+    <string name="btn_ignore_battery_optimizations">Pil Kısıtlamasını Kaldır</string>
+    <string name="btn_open_autostart">Otomatik Başlatma İzni Aç</string>
+    <string name="autostart_guide_hint">Açılan sayfada NoScroll için \'Otomatik Başlatma\' iznini açın.</string>
+
+    <!-- Hızlı Ayarlar Tile -->
+    <string name="tile_label">NoScroll</string>
+</resources>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        GÜVENLİK VE GİZLİLİK GARANTİSİ:
+        Uygulama %100 yerel ve çevrimdışı çalışır.
+        android.permission.INTERNET izni KESİNLİKLE EKLENMEMİŞTİR.
+        Kullanılmayan SYSTEM_ALERT_WINDOW izni kaldırılmıştır.
+    -->
+
+    <!-- Arka planda servisin sistem tarafından öldürülmesini önleme (Foreground Service) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:name=".NoScrollApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NoScrollApp">
+
+        <!-- Ana Kullanıcı Arayüzü -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            Shorts Blocker Erişilebilirlik Servisi:
+            Tek süreç (Single-Process) mimarisi ile UI, Tile ve Widget ile anlık tutarlı state paylaşır.
+            Dinamik serviceInfo.packageNames ile yalnızca korunan aktif uygulamaları dinler.
+        -->
+        <service
+            android:name=".service.ShortsBlockerService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true"
+            android:stopWithTask="false"
+            android:foregroundServiceType="specialUse">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="YouTube, Instagram, Web ve TikTok dikey video akışlarını yerel olarak engelleyen erişilebilirlik koruma servisi" />
+        </service>
+
+        <!-- Hızlı Ayarlar (Quick Settings) TileService -->
+        <service
+            android:name=".service.tile.NoScrollTileService"
+            android:icon="@drawable/ic_brand_mark"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Minimalist Ana Ekran Widget'ı (Yalnızca sistem APPWIDGET_UPDATE alıcısı dışa açıktır) -->
+        <receiver
+            android:name=".ui.widget.NoScrollWidgetProvider"
+            android:label="@string/widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_no_scroll_info" />
+        </receiver>
+
+    </application>
+
+</manifest>
