@@ -184,6 +184,15 @@ Build outputs are generated under `app/build/outputs/apk/`.
 
 ---
 
+## Legal, Trademarks & Compliance
+
+- **Trademark & Non-Affiliation Disclaimer:** YouTube, YouTube Shorts, Android, Chrome, and Gmail are trademarks of Google LLC; Instagram and Reels are trademarks of Meta Platforms, Inc.; TikTok is a trademark of ByteDance Ltd.; Samsung/One UI, Xiaomi/HyperOS/MIUI, OPPO/OnePlus/Realme, Huawei/Honor, Brave, Firefox, Edge, Opera, Vivaldi, and DuckDuckGo are trademarks of their respective owners. These names are used strictly in a nominative, descriptive manner to indicate compatibility. **NoScrollApp** is an independent, non-commercial open-source project and is **not affiliated with, endorsed by, sponsored by, or connected to any of the above companies or any commercial app store product using a similar descriptive name.**
+- **Accessibility Service & Copyright Compliance:** NoScroll operates exclusively on-device using Android's public `AccessibilityService` API under explicit user consent to detect short-form video screens and perform standard local navigation (`Back` / `Home`). It does **not** decompile, patch, modify, or redistribute third-party applications, does **not** intercept network traffic, does **not** block advertisements, and does **not** bypass DRM or access copyrighted media streams.
+- **Privacy & User-Initiated Feedback:** Because `android.permission.INTERNET` is omitted from the manifest, the app cannot transmit data in the background. Any feedback or statistics email sent through the optional **More → Feedback** flow is manually composed and sent by the user via their own email client and is used solely for bug fixes, feature planning, or voluntary aggregate improvements.
+- **Third-Party Libraries:** All runtime dependencies (AndroidX, Jetpack Compose, Material Components for Android, Kotlin Standard Library) are licensed under the **Apache License 2.0**, fully compatible with this project's MIT License. All logos, shaders, and UI artwork in this repository are original works.
+
+---
+
 ## License
 
 This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
