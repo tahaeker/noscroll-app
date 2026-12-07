@@ -74,6 +74,7 @@ No build tools required if you just want to use the app on your Android phone (A
 - **4-Tab Swipe Navigation:** Finger-tracked `HorizontalPager` (`Shield · Apps · Device · More`) paired with a floating `LiquidGlassTabBar` featuring continuous squash-and-stretch lens physics and optical text scaling.
 - **GPU Focus Orb (API 33+):** Custom AGSL `RuntimeShader` breathing focus orb with a zero-allocation `Canvas` fallback on API 24–32 and full support for system Reduced Motion.
 - **Session Metrics:** Deduplicated blocking counter (15-second session window, ~30s estimated reclaimed time per blocked session) rendered with tabular `OdometerText` digits.
+- **Offline Screen Time (Optional):** Clean `Shield | Screen Time` sub-tab inside the home view with Today / Yesterday / 7-Day breakdowns reconstructed directly from local `UsageEvents`, an interactive 7-day bar chart, real app icons, and per-app 7-day detail sheets — with zero nag when Usage Access is not granted.
 - **Live Language & Theme Switching:** Switch seamlessly between **English / Turkish** and **System / Dark / Light** themes with synchronized status bar contrast.
 
 ### Multi-OEM Reliability & Diagnostics
@@ -101,8 +102,9 @@ NoScroll is designed so you do not have to take privacy on faith — the Android
 | :--- | :--- |
 | `BIND_ACCESSIBILITY_SERVICE` | Detects short-form video screens on enabled target apps and triggers a local Back / Home exit action. |
 | `FOREGROUND_SERVICE` & `FOREGROUND_SERVICE_SPECIAL_USE` | Keeps the local accessibility protection service alive reliably on Android 14+. |
-| `POST_NOTIFICATIONS` | Displays the persistent protection status notification and pause/resume controls. |
+| `POST_NOTIFICATIONS` | Optional: displays a minimal protection status notification to improve background reliability. |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional exemption to prevent OEM battery killers from terminating the service. |
+| `PACKAGE_USAGE_STATS` | Optional: powers the local-only Screen Time view (`Shield → Screen Time`) using on-device `UsageEvents` and `<queries>` for launchable apps (no `QUERY_ALL_PACKAGES`). |
 
 ---
 

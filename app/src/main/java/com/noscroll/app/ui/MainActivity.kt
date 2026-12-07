@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val screenTimeState by viewModel.screenTimeState.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             val useDarkTheme = when (uiState.config.themeMode) {
                 ThemeMode.SYSTEM -> systemDark
@@ -92,6 +93,7 @@ class MainActivity : ComponentActivity() {
             NoScrollTheme(darkTheme = useDarkTheme) {
                 NoScrollAppRoot(
                     uiState = uiState,
+                    screenTimeState = screenTimeState,
                     actions = MainScreenActions(
                         onOpenAccessibility = ::openAccessibilitySettingsSmart,
                         onOpenAppInfoForRestricted = {
@@ -133,6 +135,13 @@ class MainActivity : ComponentActivity() {
                         },
                         onExportStatsToGmail = ::sendStatsReportToGmail,
                         onSendFeedbackToGmail = ::sendFeedbackToGmail,
+                        onOpenUsageAccess = ::openUsageAccessSettingsSmart,
+                        onScreenTimeVisibilityChanged = viewModel::onScreenTimeVisibilityChanged,
+                        onSelectUsagePeriod = viewModel::selectUsagePeriod,
+                        onToggleWeekDaySelection = viewModel::toggleWeekDaySelection,
+                        onRefreshScreenTime = { viewModel.refreshScreenTime(force = true) },
+                        onLoadAppIcon = viewModel::loadAppIcon,
+                        getCachedAppIcon = viewModel::getCachedAppIcon,
                     ),
                 )
             }
@@ -186,6 +195,10 @@ class MainActivity : ComponentActivity() {
         val prefix = if (isEn) "Menu path: " else "Hedef yol: "
         Toast.makeText(this, "$prefix${profile.accessibilityMenuPath}", Toast.LENGTH_LONG).show()
         DeviceOemHelper.openAccessibilityForNoScroll(this)
+    }
+
+    private fun openUsageAccessSettingsSmart() {
+        DeviceOemHelper.openUsageAccessSettings(this)
     }
 
     private fun requestIgnoreBatteryOptimizations() {

@@ -20,6 +20,30 @@ class MetricsAndOemTest {
     }
 
     @Test
+    fun metricsFormatter_formatsExactUsageDurationAndDeltaBilingually() {
+        assertEquals("0 dk", MetricsFormatter.formatUsageDuration(0L, isEnglish = false))
+        assertEquals("0m", MetricsFormatter.formatUsageDuration(0L, isEnglish = true))
+        assertEquals("< 1 dk", MetricsFormatter.formatUsageDuration(35_000L, isEnglish = false))
+        assertEquals("< 1m", MetricsFormatter.formatUsageDuration(35_000L, isEnglish = true))
+        assertEquals("42 dk", MetricsFormatter.formatUsageDuration(42 * 60_000L, isEnglish = false))
+        assertEquals("42m", MetricsFormatter.formatUsageDuration(42 * 60_000L, isEnglish = true))
+        assertEquals("2 sa", MetricsFormatter.formatUsageDuration(120 * 60_000L, isEnglish = false))
+        assertEquals("2h", MetricsFormatter.formatUsageDuration(120 * 60_000L, isEnglish = true))
+        assertEquals("3 sa 24 dk", MetricsFormatter.formatUsageDuration(204 * 60_000L, isEnglish = false))
+        assertEquals("3h 24m", MetricsFormatter.formatUsageDuration(204 * 60_000L, isEnglish = true))
+
+        assertEquals("↓ 18 dk", MetricsFormatter.formatUsageDelta(-18 * 60_000L, isEnglish = false))
+        assertEquals("↑ 24m", MetricsFormatter.formatUsageDelta(24 * 60_000L, isEnglish = true))
+        assertEquals("Aynı", MetricsFormatter.formatUsageDelta(20_000L, isEnglish = false))
+        assertEquals("Same", MetricsFormatter.formatUsageDelta(-20_000L, isEnglish = true))
+        assertEquals("0d", MetricsFormatter.formatCompactDuration(0L, isEnglish = false))
+        assertEquals("<1d", MetricsFormatter.formatCompactDuration(35_000L, isEnglish = false))
+        assertEquals("<1m", MetricsFormatter.formatCompactDuration(35_000L, isEnglish = true))
+        assertEquals("2s 45d", MetricsFormatter.formatCompactDuration(165 * 60_000L, isEnglish = false))
+        assertEquals("2h 45m", MetricsFormatter.formatCompactDuration(165 * 60_000L, isEnglish = true))
+    }
+
+    @Test
     fun oemHelper_detectsManufacturersAccurately() {
         assertEquals(DeviceOemHelper.OemFamily.SAMSUNG, DeviceOemHelper.detectOemFamily("samsung", "samsung"))
         assertEquals(DeviceOemHelper.OemFamily.XIAOMI, DeviceOemHelper.detectOemFamily("Xiaomi", "POCO"))

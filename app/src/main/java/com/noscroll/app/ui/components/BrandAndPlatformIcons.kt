@@ -171,3 +171,52 @@ fun LockGlyph(
         )
     }
 }
+
+@Composable
+fun UsageBarsGlyph(
+    tint: Color,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val barWidth = w * 0.16f
+        val radius = CornerRadius(barWidth * 0.45f, barWidth * 0.45f)
+        val baseY = h * 0.84f
+
+        // Sol kısa sütun
+        val h1 = h * 0.30f
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.16f, baseY - h1),
+            size = Size(barWidth, h1),
+            cornerRadius = radius,
+        )
+        // Orta orta-boy sütun
+        val h2 = h * 0.48f
+        drawRoundRect(
+            color = tint.copy(alpha = 0.72f),
+            topLeft = Offset(w * 0.42f, baseY - h2),
+            size = Size(barWidth, h2),
+            cornerRadius = radius,
+        )
+        // Sağ zümrüt vurgu sütunu
+        val h3 = h * 0.68f
+        drawRoundRect(
+            color = accent,
+            topLeft = Offset(w * 0.68f, baseY - h3),
+            size = Size(barWidth, h3),
+            cornerRadius = radius,
+        )
+        // İnce taban çizgisi
+        drawLine(
+            color = tint.copy(alpha = 0.40f),
+            start = Offset(w * 0.10f, baseY + 1.5.dp.toPx()),
+            end = Offset(w * 0.90f, baseY + 1.5.dp.toPx()),
+            strokeWidth = 1.4.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
+}

@@ -220,6 +220,48 @@ object DeviceOemHelper {
         }
     }
 
+    fun getUsageRestrictedSettingsGuideIfNeeded(isEnglish: Boolean = false): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        return if (isEnglish) {
+            "Android 13+ note: If Usage Access is greyed out for sideloaded APKs, open App Info → top-right ⋮ → 'Allow restricted settings'."
+        } else {
+            "Android 13+ notu: Kullanım Erişimi kilitli görünüyorsa Uygulama Bilgisi → sağ üst ⋮ → 'Kısıtlı ayarlara izin ver' adımıyla kilidi açın."
+        }
+    }
+
+    /**
+     * Kullanım Erişimi (Usage Access) ayarını 3 aşamalı güvenli fallback ile açar:
+     * 1. Android 10+: Doğrudan package:<pkg> hedefli ACTION_USAGE_ACCESS_SETTINGS
+     * 2. Genel ACTION_USAGE_ACCESS_SETTINGS listesi
+     * 3. Uygulama Bilgisi ekranı
+     */
+    fun openUsageAccessSettings(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val directIntent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(directIntent)
+                return true
+            } catch (e: Exception) {
+                Log.d(TAG, "Direct usage access intent unavailable, falling back: ${e.message}")
+            }
+        }
+
+        return try {
+            context.startActivity(
+                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
+            )
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Unable to open usage access settings", e)
+            openAppDetailsSettings(context)
+        }
+    }
+
     /**
      * Opens the closest available Accessibility screen for NoScroll using a 3-stage fallback:
      * 1. Direct ACCESSIBILITY_DETAILS_SETTINGS targeting ShortsBlockerService

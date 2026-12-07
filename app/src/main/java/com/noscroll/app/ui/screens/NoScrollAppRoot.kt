@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +68,8 @@ import com.noscroll.app.data.AppSettings
 import com.noscroll.app.data.FeedbackCategory
 import com.noscroll.app.data.MetricsFormatter
 import com.noscroll.app.data.ThemeMode
+import com.noscroll.app.data.usage.ScreenTimeUiState
+import com.noscroll.app.data.usage.UsagePeriod
 import com.noscroll.app.service.AccessibilityBindingState
 import com.noscroll.app.ui.DeviceOemHelper
 import com.noscroll.app.ui.components.AccessibilityGuideSheet
@@ -112,6 +116,13 @@ data class MainScreenActions(
     val onResetAllMetrics: () -> Unit,
     val onExportStatsToGmail: () -> Unit,
     val onSendFeedbackToGmail: (category: FeedbackCategory, title: String, description: String, includeStats: Boolean) -> Unit,
+    val onOpenUsageAccess: () -> Unit = {},
+    val onScreenTimeVisibilityChanged: (Boolean) -> Unit = {},
+    val onSelectUsagePeriod: (UsagePeriod) -> Unit = {},
+    val onToggleWeekDaySelection: (Int) -> Unit = {},
+    val onRefreshScreenTime: () -> Unit = {},
+    val onLoadAppIcon: suspend (String) -> ImageBitmap? = { null },
+    val getCachedAppIcon: (String) -> ImageBitmap? = { null },
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -119,6 +130,7 @@ data class MainScreenActions(
 fun NoScrollAppRoot(
     uiState: MainUiState,
     actions: MainScreenActions,
+    screenTimeState: ScreenTimeUiState = ScreenTimeUiState(),
 ) {
     val localized = stringsFor(uiState.config.language)
 
@@ -131,6 +143,11 @@ fun NoScrollAppRoot(
         var sparkCount by rememberSaveable { mutableIntStateOf(0) }
         var selectedPauseMinutes by rememberSaveable { mutableIntStateOf(15) }
         var showA11yGuideSheet by rememberSaveable { mutableStateOf(false) }
+        var overviewSubTab by rememberSaveable { mutableIntStateOf(0) }
+
+        LaunchedEffect(pagerState.currentPage, overviewSubTab) {
+            actions.onScreenTimeVisibilityChanged(pagerState.currentPage == 0 && overviewSubTab == 1)
+        }
 
         val tabs = listOf(
             LiquidTabItem(id = "overview", label = str.tabOverview),
@@ -192,6 +209,9 @@ fun NoScrollAppRoot(
                         when (page) {
                             0 -> OverviewPage(
                                 uiState = uiState,
+                                screenTimeState = screenTimeState,
+                                subTabIndex = overviewSubTab,
+                                onSelectSubTab = { overviewSubTab = it },
                                 sparkTrigger = sparkCount,
                                 selectedPauseMinutes = selectedPauseMinutes,
                                 onSelectPauseMinutes = { selectedPauseMinutes = it },
@@ -212,6 +232,13 @@ fun NoScrollAppRoot(
                                     coroutineScope.launch { pagerState.animateScrollToPage(2) }
                                 },
                                 onExportStatsToGmail = actions.onExportStatsToGmail,
+                                onOpenUsageAccess = actions.onOpenUsageAccess,
+                                onOpenAppInfoForRestricted = actions.onOpenAppInfoForRestricted,
+                                onSelectUsagePeriod = actions.onSelectUsagePeriod,
+                                onToggleWeekDaySelection = actions.onToggleWeekDaySelection,
+                                onRefreshScreenTime = actions.onRefreshScreenTime,
+                                getCachedAppIcon = actions.getCachedAppIcon,
+                                onLoadAppIcon = actions.onLoadAppIcon,
                             )
                             1 -> PlatformsPage(
                                 uiState = uiState,
@@ -317,6 +344,75 @@ private fun TopBrandHeader(
 @Composable
 private fun OverviewPage(
     uiState: MainUiState,
+    screenTimeState: ScreenTimeUiState,
+    subTabIndex: Int,
+    onSelectSubTab: (Int) -> Unit,
+    sparkTrigger: Int,
+    selectedPauseMinutes: Int,
+    onSelectPauseMinutes: (Int) -> Unit,
+    onPrimaryHeroClick: () -> Unit,
+    onJumpToDevice: () -> Unit,
+    onExportStatsToGmail: () -> Unit,
+    onOpenUsageAccess: () -> Unit,
+    onOpenAppInfoForRestricted: () -> Unit,
+    onSelectUsagePeriod: (UsagePeriod) -> Unit,
+    onToggleWeekDaySelection: (Int) -> Unit,
+    onRefreshScreenTime: () -> Unit,
+    getCachedAppIcon: (String) -> ImageBitmap?,
+    onLoadAppIcon: suspend (String) -> ImageBitmap?,
+) {
+    val str = Strings.current
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Koruma | Ekran Süresi — Liquid Glass alt segment seçici (MorePage ile tutarlı dil)
+        LiquidSegmentedControl(
+            options = listOf(str.subTabShield, str.subTabScreenTime),
+            selectedIndex = subTabIndex,
+            onSelect = onSelectSubTab,
+            tagPrefix = "overview_subtab",
+            height = 40.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Crossfade(
+            targetState = subTabIndex,
+            animationSpec = tween(MotionTokens.STATE_MS),
+            label = "overviewSubTabCrossfade",
+            modifier = Modifier.weight(1f),
+        ) { activeSub ->
+            if (activeSub == 0) {
+                ShieldOverviewContent(
+                    uiState = uiState,
+                    sparkTrigger = sparkTrigger,
+                    selectedPauseMinutes = selectedPauseMinutes,
+                    onSelectPauseMinutes = onSelectPauseMinutes,
+                    onPrimaryHeroClick = onPrimaryHeroClick,
+                    onJumpToDevice = onJumpToDevice,
+                    onExportStatsToGmail = onExportStatsToGmail,
+                )
+            } else {
+                ScreenTimeContent(
+                    state = screenTimeState,
+                    onOpenUsageAccess = onOpenUsageAccess,
+                    onOpenAppInfoForRestricted = onOpenAppInfoForRestricted,
+                    onSelectPeriod = onSelectUsagePeriod,
+                    onToggleWeekDaySelection = onToggleWeekDaySelection,
+                    onRefresh = onRefreshScreenTime,
+                    getCachedIcon = getCachedAppIcon,
+                    onLoadIcon = onLoadAppIcon,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShieldOverviewContent(
+    uiState: MainUiState,
     sparkTrigger: Int,
     selectedPauseMinutes: Int,
     onSelectPauseMinutes: (Int) -> Unit,
@@ -366,12 +462,12 @@ private fun OverviewPage(
         ClickSparkBox(
             sparkTrigger = sparkTrigger,
             sparkColor = ctaAccent,
-            modifier = Modifier.size(156.dp),
+            modifier = Modifier.size(144.dp),
         ) {
             FocusOrbHero(
                 state = uiState.visualState,
                 onClick = onPrimaryHeroClick,
-                size = 148.dp,
+                size = 136.dp,
                 modifier = Modifier.testTag("focus_orb_hero"),
             )
         }

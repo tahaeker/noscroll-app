@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.noscroll.app.data.AppLanguage
 import com.noscroll.app.data.FeedbackCategory
+import java.util.Calendar
 
 @Immutable
 data class AppStrings(
@@ -100,6 +101,42 @@ data class AppStrings(
     val guideTargetPath: (String) -> String,
     val guideRestrictedBtn: String,
     val guideGoSettingsBtn: String,
+    // Koruma Alt Sekmeleri & Ekran Süresi
+    val subTabShield: String,
+    val subTabScreenTime: String,
+    val usagePeriodToday: String,
+    val usagePeriodYesterday: String,
+    val usagePeriodSevenDays: String,
+    val usageHeroToday: String,
+    val usageHeroYesterday: String,
+    val usageHeroSevenDayAvg: String,
+    val usageWeekTotalLabel: (String) -> String,
+    val usageYesterdayRef: (String) -> String,
+    val usageAvgAxisLabel: (String) -> String,
+    val usageTapDayHint: String,
+    val usageClearDaySelection: String,
+    val usageAppsHeader: String,
+    val usageAppsWeekSuffix: String,
+    val usageLaunchesLabel: (Int) -> String,
+    val usageProtectedBadge: String,
+    val usageShowAllApps: (Int) -> String,
+    val usageShowLessApps: String,
+    val usageEmptyTitle: String,
+    val usageEmptyDesc: String,
+    val usagePermTitle: String,
+    val usagePermDesc: String,
+    val usagePermPrivacy: String,
+    val usagePermCta: String,
+    val usageDetailToday: String,
+    val usageDetailAvg: String,
+    val usageDetailOpens: String,
+    val usageDetailLastSevenDays: String,
+    val usageDetailProtected: (Long) -> String,
+    val usageDetailFooter: String,
+    val usageRefreshing: String,
+    val usageRefreshAction: String,
+    val dayShortName: (Int) -> String,
+    val dayFullLabel: (dayOfWeek: Int, dayOfMonth: Int, monthIndex: Int) -> String,
 )
 
 val TurkishAppStrings = AppStrings(
@@ -195,6 +232,70 @@ val TurkishAppStrings = AppStrings(
     guideTargetPath = { path -> "Hedef yol: $path" },
     guideRestrictedBtn = "Uygulama Bilgisi'ni Aç →",
     guideGoSettingsBtn = "Erişilebilirlik Ayarlarına Git",
+    subTabShield = "Koruma",
+    subTabScreenTime = "Ekran Süresi",
+    usagePeriodToday = "Bugün",
+    usagePeriodYesterday = "Dün",
+    usagePeriodSevenDays = "7 Gün",
+    usageHeroToday = "BUGÜN",
+    usageHeroYesterday = "DÜN",
+    usageHeroSevenDayAvg = "GÜNLÜK ORT. • 7 GÜN",
+    usageWeekTotalLabel = { formatted -> "7g toplam $formatted" },
+    usageYesterdayRef = { formatted -> "Dün $formatted" },
+    usageAvgAxisLabel = { avg -> "ort. $avg" },
+    usageTapDayHint = "O günü incelemek için sütuna dokun",
+    usageClearDaySelection = "7 güne dön",
+    usageAppsHeader = "Uygulamalar",
+    usageAppsWeekSuffix = "7g toplam",
+    usageLaunchesLabel = { count -> "$count açılış" },
+    usageProtectedBadge = "Korunuyor",
+    usageShowAllApps = { remaining -> "Tüm uygulamaları göster (+$remaining)" },
+    usageShowLessApps = "Daha az göster",
+    usageEmptyTitle = "Henüz kullanım kaydı yok",
+    usageEmptyDesc = "Bu dönem için kaydedilmiş uygulama etkinliği bulunamadı.",
+    usagePermTitle = "Ekran süreni sade biçimde gör",
+    usagePermDesc = "Hangi uygulamaya ne kadar vakit ayırdığını günlük ve 7 günlük olarak hesaplamak için Android Kullanım Erişimi izni gerekir.",
+    usagePermPrivacy = "Veriler yalnızca cihazında hesaplanır • İnternet izni yok",
+    usagePermCta = "Kullanım Erişimini Aç",
+    usageDetailToday = "Bugün",
+    usageDetailAvg = "7g Ort.",
+    usageDetailOpens = "Açılış (7g)",
+    usageDetailLastSevenDays = "Son 7 gün",
+    usageDetailProtected = { blocked ->
+        if (blocked > 0L) {
+            "NoScroll koruması aktif • $blocked kısa video engellendi"
+        } else {
+            "NoScroll koruması bu uygulamada aktif"
+        }
+    },
+    usageDetailFooter = "Tüm kullanım verileri %100 yerel olarak hesaplanır.",
+    usageRefreshing = "Güncelleniyor...",
+    usageRefreshAction = "Yenile",
+    dayShortName = { dow ->
+        when (dow) {
+            Calendar.MONDAY -> "Pzt"
+            Calendar.TUESDAY -> "Sal"
+            Calendar.WEDNESDAY -> "Çar"
+            Calendar.THURSDAY -> "Per"
+            Calendar.FRIDAY -> "Cum"
+            Calendar.SATURDAY -> "Cmt"
+            else -> "Paz"
+        }
+    },
+    dayFullLabel = { dow, dom, monthIdx ->
+        val dayName = when (dow) {
+            Calendar.MONDAY -> "Pzt"
+            Calendar.TUESDAY -> "Sal"
+            Calendar.WEDNESDAY -> "Çar"
+            Calendar.THURSDAY -> "Per"
+            Calendar.FRIDAY -> "Cum"
+            Calendar.SATURDAY -> "Cmt"
+            else -> "Paz"
+        }
+        val months = arrayOf("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
+        val m = months.getOrElse(monthIdx) { "" }
+        "$dayName, $dom $m"
+    },
 )
 
 val EnglishAppStrings = AppStrings(
@@ -290,6 +391,70 @@ val EnglishAppStrings = AppStrings(
     guideTargetPath = { path -> "Menu path: $path" },
     guideRestrictedBtn = "Open App Info →",
     guideGoSettingsBtn = "Open Accessibility Settings",
+    subTabShield = "Shield",
+    subTabScreenTime = "Screen Time",
+    usagePeriodToday = "Today",
+    usagePeriodYesterday = "Yesterday",
+    usagePeriodSevenDays = "7 Days",
+    usageHeroToday = "TODAY",
+    usageHeroYesterday = "YESTERDAY",
+    usageHeroSevenDayAvg = "DAILY AVG • 7 DAYS",
+    usageWeekTotalLabel = { formatted -> "7d total $formatted" },
+    usageYesterdayRef = { formatted -> "Yesterday $formatted" },
+    usageAvgAxisLabel = { avg -> "avg $avg" },
+    usageTapDayHint = "Tap any bar to inspect that day",
+    usageClearDaySelection = "All 7 days",
+    usageAppsHeader = "Applications",
+    usageAppsWeekSuffix = "7d total",
+    usageLaunchesLabel = { count -> if (count == 1) "1 open" else "$count opens" },
+    usageProtectedBadge = "Protected",
+    usageShowAllApps = { remaining -> "Show all apps (+$remaining)" },
+    usageShowLessApps = "Show less",
+    usageEmptyTitle = "No usage recorded yet",
+    usageEmptyDesc = "No launchable app activity was found for this period.",
+    usagePermTitle = "See your screen time clearly",
+    usagePermDesc = "Android Usage Access is required to calculate daily and 7-day time spent per app.",
+    usagePermPrivacy = "Computed strictly on-device • Zero internet permission",
+    usagePermCta = "Enable Usage Access",
+    usageDetailToday = "Today",
+    usageDetailAvg = "7d Avg",
+    usageDetailOpens = "Opens (7d)",
+    usageDetailLastSevenDays = "Last 7 days",
+    usageDetailProtected = { blocked ->
+        if (blocked > 0L) {
+            "NoScroll shield active • $blocked short sessions blocked"
+        } else {
+            "NoScroll shield is active for this app"
+        }
+    },
+    usageDetailFooter = "All screen time stats are computed 100% locally on your device.",
+    usageRefreshing = "Refreshing...",
+    usageRefreshAction = "Refresh",
+    dayShortName = { dow ->
+        when (dow) {
+            Calendar.MONDAY -> "Mon"
+            Calendar.TUESDAY -> "Tue"
+            Calendar.WEDNESDAY -> "Wed"
+            Calendar.THURSDAY -> "Thu"
+            Calendar.FRIDAY -> "Fri"
+            Calendar.SATURDAY -> "Sat"
+            else -> "Sun"
+        }
+    },
+    dayFullLabel = { dow, dom, monthIdx ->
+        val dayName = when (dow) {
+            Calendar.MONDAY -> "Mon"
+            Calendar.TUESDAY -> "Tue"
+            Calendar.WEDNESDAY -> "Wed"
+            Calendar.THURSDAY -> "Thu"
+            Calendar.FRIDAY -> "Fri"
+            Calendar.SATURDAY -> "Sat"
+            else -> "Sun"
+        }
+        val months = arrayOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        val m = months.getOrElse(monthIdx) { "" }
+        "$dayName, $m $dom"
+    },
 )
 
 fun stringsFor(language: AppLanguage): AppStrings =

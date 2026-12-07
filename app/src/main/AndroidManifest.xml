@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
         GÜVENLİK VE GİZLİLİK GARANTİSİ:
         Uygulama %100 yerel ve çevrimdışı çalışır.
         android.permission.INTERNET izni KESİNLİKLE EKLENMEMİŞTİR.
         Kullanılmayan SYSTEM_ALERT_WINDOW izni kaldırılmıştır.
+        QUERY_ALL_PACKAGES yerine yalnızca başlatılabilir kullanıcı uygulamaları <queries> ile sorgulanır.
     -->
 
     <!-- Arka planda servisin sistem tarafından öldürülmesini önleme (Foreground Service) -->
@@ -13,6 +15,23 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Opsiyonel Ekran Süresi görünümü (Kullanıcı isterse etkinleştirir; veriler cihaz dışına çıkmaz) -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Android 11+ paket görünürlüğü: yalnızca başlatılabilir uygulamalar ve hariç tutulacak ana ekran başlatıcıları -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
 
     <application
         android:name=".NoScrollApplication"

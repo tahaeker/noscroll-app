@@ -55,6 +55,26 @@ class NoScrollAcceptanceTest {
         composeRule.onNodeWithTag("tab_platforms").assertIsDisplayed()
         composeRule.onNodeWithTag("tab_device").assertIsDisplayed()
         composeRule.onNodeWithTag("tab_more").assertIsDisplayed()
+        composeRule.onNodeWithTag("overview_subtab_0").assertIsDisplayed()
+        composeRule.onNodeWithTag("overview_subtab_1").assertIsDisplayed()
+    }
+
+    @Test
+    fun overviewPage_switchesBetweenShieldAndScreenTimeSubTabs() {
+        waitForRootReady()
+
+        // Alt sekme 1: Ekran Süresi (izin varsa özet kartı, yoksa sakin izin kartı görünür)
+        composeRule.onNodeWithTag("overview_subtab_1").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            val hasPermCard = composeRule.onAllNodesWithTag("usage_permission_card").fetchSemanticsNodes().isNotEmpty()
+            val hasSummaryCard = composeRule.onAllNodesWithTag("usage_summary_card").fetchSemanticsNodes().isNotEmpty()
+            hasPermCard || hasSummaryCard
+        }
+
+        // Alt sekme 0: Yalın Koruma görünümüne geri dön
+        composeRule.onNodeWithTag("overview_subtab_0").performClick()
+        waitForTag("focus_orb_hero")
+        composeRule.onNodeWithTag("focus_orb_hero").assertIsDisplayed()
     }
 
     private fun waitForTag(tag: String) {

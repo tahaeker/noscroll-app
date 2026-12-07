@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,17 +17,26 @@ import com.noscroll.app.data.EmailDraft
 import com.noscroll.app.data.FeedbackCategory
 import com.noscroll.app.data.GmailReportBuilder
 import com.noscroll.app.data.ThemeMode
+import com.noscroll.app.data.usage.AppUsageItem
+import com.noscroll.app.data.usage.ScreenTimeUiState
+import com.noscroll.app.data.usage.UsageAccessChecker
+import com.noscroll.app.data.usage.UsagePeriod
+import com.noscroll.app.data.usage.UsageStatsRepository
 import com.noscroll.app.service.AccessibilityBindingState
 import com.noscroll.app.service.AccessibilityStatusChecker
 import com.noscroll.app.service.ShortsBlockerService
+import com.noscroll.app.service.core.rules.RuleEngine
 import com.noscroll.app.service.tile.NoScrollTileService
 import com.noscroll.app.ui.DeviceOemHelper
 import com.noscroll.app.ui.components.motion.ProtectionVisualState
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 enum class SetupPromptMode {
     /** Zorunlu izin tamam; kurulum uyarısı gösterilmez. */
@@ -108,7 +118,54 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val appContext: Context = application.applicationContext
     private val appSettings: AppSettings = AppSettings.getInstance(appContext)
+    private val usageRepository: UsageStatsRepository = UsageStatsRepository(appContext)
     private val systemStatus = MutableStateFlow(readSystemStatus())
+
+    // Ekran Süresi (UsageStats) bağımsız akışı — Koruma sekmesini gereksiz recompose etmez.
+    private val usagePermissionFlow = MutableStateFlow(UsageAccessChecker.hasUsageAccess(appContext))
+    private val isUsageLoadingFlow = MutableStateFlow(false)
+    private val selectedUsagePeriodFlow = MutableStateFlow(UsagePeriod.TODAY)
+    private val selectedWeekDayIndexFlow = MutableStateFlow<Int?>(null)
+    private val usageBundleFlow = MutableStateFlow<UsageStatsRepository.LoadedUsageBundle?>(null)
+    private var isScreenTimeTabVisible = false
+    private var lastUsageRefreshMs = 0L
+    private var usageLoadJob: Job? = null
+
+    private data class UsageRawSnapshot(
+        val hasPermission: Boolean,
+        val isLoading: Boolean,
+        val period: UsagePeriod,
+        val selectedDayIndex: Int?,
+        val bundle: UsageStatsRepository.LoadedUsageBundle?,
+    )
+
+    private val usageRawFlow = combine(
+        usagePermissionFlow,
+        isUsageLoadingFlow,
+        selectedUsagePeriodFlow,
+        selectedWeekDayIndexFlow,
+        usageBundleFlow,
+    ) { hasPerm, loading, period, dayIdx, bundle ->
+        UsageRawSnapshot(
+            hasPermission = hasPerm,
+            isLoading = loading,
+            period = period,
+            selectedDayIndex = dayIdx,
+            bundle = bundle,
+        )
+    }
+
+    val screenTimeState: StateFlow<ScreenTimeUiState> = combine(
+        usageRawFlow,
+        appSettings.config,
+        appSettings.metrics,
+    ) { raw, cfg, met ->
+        buildScreenTimeUiState(raw = raw, cfg = cfg, met = met)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000L),
+        initialValue = ScreenTimeUiState(hasUsagePermission = usagePermissionFlow.value),
+    )
 
     val uiState: StateFlow<MainUiState> = combine(
         appSettings.config,
@@ -149,7 +206,70 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appSettings.refreshDailyRolloverIfNeeded()
         systemStatus.value = readSystemStatus()
         NoScrollTileService.requestTileRefresh(appContext)
+
+        val grantedNow = UsageAccessChecker.hasUsageAccess(appContext)
+        val wasGranted = usagePermissionFlow.value
+        usagePermissionFlow.value = grantedNow
+        if (!grantedNow) {
+            usageBundleFlow.value = null
+            lastUsageRefreshMs = 0L
+        } else if (!wasGranted || isScreenTimeTabVisible) {
+            refreshScreenTime(force = true)
+        } else {
+            // Uygulamaya geri dönüldüğünde bir sonraki Ekran Süresi geçişinde taze veri okunsun
+            lastUsageRefreshMs = 0L
+        }
     }
+
+    fun onScreenTimeVisibilityChanged(visible: Boolean) {
+        isScreenTimeTabVisible = visible
+        if (visible) {
+            val granted = UsageAccessChecker.hasUsageAccess(appContext)
+            usagePermissionFlow.value = granted
+            if (granted) {
+                refreshScreenTime(force = false)
+            }
+        }
+    }
+
+    fun selectUsagePeriod(period: UsagePeriod) {
+        if (selectedUsagePeriodFlow.value == period) return
+        selectedUsagePeriodFlow.value = period
+        selectedWeekDayIndexFlow.value = null
+    }
+
+    fun toggleWeekDaySelection(dayIndex: Int) {
+        selectedWeekDayIndexFlow.value = if (selectedWeekDayIndexFlow.value == dayIndex) null else dayIndex
+    }
+
+    fun refreshScreenTime(force: Boolean = false) {
+        val granted = UsageAccessChecker.hasUsageAccess(appContext)
+        usagePermissionFlow.value = granted
+        if (!granted) {
+            usageBundleFlow.value = null
+            lastUsageRefreshMs = 0L
+            return
+        }
+        val now = System.currentTimeMillis()
+        if (!force && usageBundleFlow.value != null && (now - lastUsageRefreshMs) < USAGE_CACHE_TTL_MS) {
+            return
+        }
+        usageLoadJob?.cancel()
+        usageLoadJob = viewModelScope.launch {
+            isUsageLoadingFlow.value = true
+            try {
+                val loaded = usageRepository.loadWeeklyUsage(nowMs = System.currentTimeMillis())
+                usageBundleFlow.value = loaded
+                lastUsageRefreshMs = System.currentTimeMillis()
+            } finally {
+                isUsageLoadingFlow.value = false
+            }
+        }
+    }
+
+    suspend fun loadAppIcon(packageName: String): ImageBitmap? = usageRepository.loadAppIcon(packageName)
+
+    fun getCachedAppIcon(packageName: String): ImageBitmap? = usageRepository.getCachedIcon(packageName)
 
     fun setPlatformEnabled(platformId: String, enabled: Boolean) {
         when (platformId) {
@@ -216,6 +336,118 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             sdkInt = Build.VERSION.SDK_INT,
             appVersion = BuildConfig.VERSION_NAME,
         )
+    }
+
+    private fun buildScreenTimeUiState(
+        raw: UsageRawSnapshot,
+        cfg: AppSettings.ConfigSnapshot,
+        met: AppSettings.MetricsSnapshot,
+    ): ScreenTimeUiState {
+        if (!raw.hasPermission) {
+            return ScreenTimeUiState(
+                hasUsagePermission = false,
+                isLoading = false,
+                selectedPeriod = raw.period,
+            )
+        }
+
+        val bundle = raw.bundle ?: return ScreenTimeUiState(
+            hasUsagePermission = true,
+            isLoading = raw.isLoading,
+            selectedPeriod = raw.period,
+        )
+
+        val report = bundle.report
+        val protectedMap = buildProtectedPlatformLookup(cfg, met)
+
+        val validWeekDayIdx = raw.selectedDayIndex?.takeIf {
+            raw.period == UsagePeriod.SEVEN_DAYS && it in report.days.indices
+        }
+
+        val (rawApps, heroDurationMs, totalLaunches) = when (raw.period) {
+            UsagePeriod.TODAY -> {
+                val day = report.today
+                Triple(day?.apps.orEmpty(), day?.totalDurationMs ?: 0L, day?.totalLaunches ?: 0)
+            }
+            UsagePeriod.YESTERDAY -> {
+                val day = report.yesterday
+                Triple(day?.apps.orEmpty(), day?.totalDurationMs ?: 0L, day?.totalLaunches ?: 0)
+            }
+            UsagePeriod.SEVEN_DAYS -> {
+                if (validWeekDayIdx != null) {
+                    val day = report.days[validWeekDayIdx]
+                    Triple(day.apps, day.totalDurationMs, day.totalLaunches)
+                } else {
+                    Triple(report.aggregatedAppsForWeek(), report.dailyAverageMs, report.weekTotalLaunches)
+                }
+            }
+        }
+
+        val shareDenominator = rawApps.sumOf { it.durationMs }.coerceAtLeast(1L)
+        val items = rawApps.map { app ->
+            val shareFraction = (app.durationMs.toFloat() / shareDenominator.toFloat()).coerceIn(0f, 1f)
+            val sharePercent = ((app.durationMs * 100.0) / shareDenominator.toDouble())
+                .roundToInt()
+                .coerceIn(0, 100)
+            val protection = protectedMap[app.packageName]
+            AppUsageItem(
+                packageName = app.packageName,
+                appName = bundle.appLabels[app.packageName] ?: fallbackPackageTitle(app.packageName),
+                durationMs = app.durationMs,
+                shareFraction = shareFraction,
+                sharePercent = sharePercent,
+                launchCount = app.launchCount,
+                protectedPlatformId = protection?.first,
+                protectedBlockedCount = protection?.second ?: 0L,
+            )
+        }
+
+        return ScreenTimeUiState(
+            hasUsagePermission = true,
+            isLoading = raw.isLoading,
+            selectedPeriod = raw.period,
+            selectedDayIndexInWeek = validWeekDayIdx,
+            report = report,
+            displayApps = items,
+            heroDurationMs = heroDurationMs,
+            totalLaunches = totalLaunches,
+            deltaVsYesterdayMs = report.deltaVsYesterdayMs,
+            dailyAverageMs = report.dailyAverageMs,
+            weekTotalMs = report.weekTotalMs,
+        )
+    }
+
+    private fun buildProtectedPlatformLookup(
+        cfg: AppSettings.ConfigSnapshot,
+        met: AppSettings.MetricsSnapshot,
+    ): Map<String, Pair<String, Long>> {
+        val map = HashMap<String, Pair<String, Long>>()
+        if (cfg.youtubeEnabled) {
+            map[RuleEngine.getYouTubeRules().packageName] = "youtube" to met.youtubeBlocked
+        }
+        if (cfg.instagramEnabled) {
+            map[RuleEngine.getInstagramRules().packageName] = "instagram" to met.instagramBlocked
+        }
+        if (cfg.browserEnabled) {
+            for (pkg in RuleEngine.getBrowserRules().browserPackages) {
+                map[pkg] = "browser" to met.browserBlocked
+            }
+        }
+        if (cfg.tiktokEnabled) {
+            for (pkg in RuleEngine.getTikTokRules().packageNames) {
+                map[pkg] = "tiktok" to met.tiktokBlocked
+            }
+        }
+        return map
+    }
+
+    private fun fallbackPackageTitle(packageName: String): String {
+        val last = packageName.substringAfterLast('.')
+        return last.replaceFirstChar { it.uppercase() }.ifEmpty { packageName }
+    }
+
+    companion object {
+        private const val USAGE_CACHE_TTL_MS = 15_000L
     }
 
     private fun readSystemStatus(): SystemStatusState {
