@@ -61,4 +61,34 @@ class BrowserDetectorTest {
         assertTrue(detector.canHandle("com.microsoft.emmx"))
         assertTrue(detector.canHandle("com.vivaldi.browser"))
     }
+
+    // --- Tekil reel gönderisi (/reel/{id}) vs. Reels akışı (/reels) ayrımı ---
+    // Kullanıcı kararı: bilerek açılan TEK bir reel gönderisi sonsuz akış değildir, izin verilir;
+    // yalnızca çoğul "/reels" (Reels sekmesi / sonsuz akış) engellenir.
+
+    @Test
+    fun instagramSingleReelPost_isNotBlocked() {
+        val root = FakeUiNode(
+            packageName = "com.android.chrome",
+            children = listOf(
+                FakeUiNode(
+                    viewId = "com.android.chrome:id/url_bar",
+                    text = "https://www.instagram.com/reel/C8x9AbcDEf/",
+                ),
+            ),
+        )
+        assertFalse(detector.analyzeRoots(listOf(root), rules))
+    }
+
+    @Test
+    fun singleReelPermalink_isNotReelsFeed() {
+        assertFalse(detector.isWebInstagramReelsUrl("https://www.instagram.com/reel/C8x9AbcDEf/"))
+        assertFalse(detector.isWebInstagramReelsUrl("instagram.com/reel/C8x9AbcDEf/?igsh=xyz"))
+    }
+
+    @Test
+    fun reelsFeedPaths_areReelsFeed() {
+        assertTrue(detector.isWebInstagramReelsUrl("https://www.instagram.com/reels/"))
+        assertTrue(detector.isWebInstagramReelsUrl("https://www.instagram.com/reels/C8x9AbcDEf/"))
+    }
 }

@@ -202,19 +202,30 @@ class BrowserDetector : IPlatformDetector {
         return hasYouTube && hasShortsPath
     }
 
+    /**
+     * Instagram web: ÇOĞUL "/reels" (Reels sekmesi / sonsuz akış) engellenir; TEKİL "/reel/{id}"
+     * (bilerek açılan tek bir reel gönderisi) sonsuz akış olmadığından engellenMEZ (kullanıcı tercihi).
+     * "/reels" içinde "/reel" de geçtiği için önce çoğul akış yolu ayırt edilir.
+     */
     internal fun isWebInstagramReelsUrl(text: String): Boolean {
         if (text.isBlank()) return false
         val lower = text.lowercase()
 
-        if (lower.contains("instagram.com/reel") || lower.contains("instagram.com/reels")) {
+        val isReelsFeedPath = lower.contains("/reels")
+        val isSingleReelPostPath = !isReelsFeedPath && lower.contains("/reel/")
+        if (isSingleReelPostPath) {
+            // Tek bir reel gönderisi (permalink) → sonsuz akış değil, izin ver.
+            return false
+        }
+
+        if (isReelsFeedPath && (lower.contains("instagram") || lower.contains("makaralar"))) {
             return true
         }
 
         val hasInstagram = lower.contains("instagram.com") || lower.contains("instagram")
-        val hasReels = lower.contains("/reel") || lower.contains("reel/") ||
-                lower.contains("reels •") || lower.contains("• reels") ||
+        val hasReelsFeedHint = lower.contains("reels •") || lower.contains("• reels") ||
                 lower.contains("instagram reels") || lower.contains("makaralar videosu")
-        if (hasInstagram && hasReels) {
+        if (hasInstagram && hasReelsFeedHint) {
             return true
         }
 
