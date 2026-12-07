@@ -121,6 +121,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onSelectLanguage = viewModel::setAppLanguage,
                         onSelectTheme = viewModel::setThemeMode,
+                        onToggleHideNotification = viewModel::setHideNotification,
                         onResetAllMetrics = {
                             viewModel.resetAllMetrics()
                             val msg = if (uiState.config.language.key == "en") {

@@ -93,6 +93,7 @@ import com.noscroll.app.ui.theme.MotionTokens
 import com.noscroll.app.ui.theme.NoScrollPalette
 import com.noscroll.app.ui.theme.NoScrollTheme
 import com.noscroll.app.ui.viewmodel.MainUiState
+import com.noscroll.app.ui.viewmodel.SetupPromptMode
 import com.noscroll.app.ui.viewmodel.SystemStatusState
 import kotlinx.coroutines.launch
 
@@ -107,6 +108,7 @@ data class MainScreenActions(
     val onResumeProtection: () -> Unit,
     val onSelectLanguage: (AppLanguage) -> Unit,
     val onSelectTheme: (ThemeMode) -> Unit,
+    val onToggleHideNotification: (Boolean) -> Unit,
     val onResetAllMetrics: () -> Unit,
     val onExportStatsToGmail: () -> Unit,
     val onSendFeedbackToGmail: (category: FeedbackCategory, title: String, description: String, includeStats: Boolean) -> Unit,
@@ -133,7 +135,7 @@ fun NoScrollAppRoot(
         val tabs = listOf(
             LiquidTabItem(id = "overview", label = str.tabOverview),
             LiquidTabItem(id = "platforms", label = str.tabPlatforms),
-            LiquidTabItem(id = "device", label = str.tabDevice, showDot = uiState.system.completedSteps < 3),
+            LiquidTabItem(id = "device", label = str.tabDevice, showDot = uiState.system.needsRequiredAttention),
             LiquidTabItem(id = "more", label = str.tabMore),
         )
 
@@ -226,6 +228,7 @@ fun NoScrollAppRoot(
                                 uiState = uiState,
                                 onSelectLanguage = actions.onSelectLanguage,
                                 onSelectTheme = actions.onSelectTheme,
+                                onToggleHideNotification = actions.onToggleHideNotification,
                                 onResetAllMetrics = actions.onResetAllMetrics,
                                 onExportStatsToGmail = actions.onExportStatsToGmail,
                                 onSendFeedbackToGmail = actions.onSendFeedbackToGmail,
@@ -332,12 +335,13 @@ private fun OverviewPage(
             str.ctaRebind,
             palette.warning,
         )
-        !uiState.system.isAccessibilityActive -> Quad(
-            str.statusInactive,
-            str.descInactive,
-            str.ctaEnable,
-            palette.accent,
-        )
+        !uiState.system.isAccessibilityActive ->
+            if (uiState.system.setupPromptMode == SetupPromptMode.RECONNECT) {
+                // Daha önce kurulmuş ama kapanmış: panik yerine sakin "yeniden bağlan" tonu.
+                Quad(str.statusRebind, str.descReconnectDisabled, str.ctaEnable, palette.warning)
+            } else {
+                Quad(str.statusInactive, str.descInactive, str.ctaEnable, palette.accent)
+            }
         uiState.config.isPaused() -> Quad(
             str.statusPaused,
             str.descPaused,
@@ -549,7 +553,7 @@ private fun OverviewPage(
             }
         }
 
-        if (uiState.system.completedSteps < 3) {
+        if (uiState.system.needsRequiredAttention) {
             Spacer(modifier = Modifier.height(12.dp))
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -570,7 +574,7 @@ private fun OverviewPage(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = str.deviceSetupLabel(uiState.system.completedSteps),
+                            text = str.stepA11yTitle,
                             style = MaterialTheme.typography.titleMedium,
                             color = palette.textPrimary,
                         )
@@ -824,9 +828,9 @@ private fun DevicePage(
                 color = palette.textPrimary,
             )
             Text(
-                text = "${uiState.system.completedSteps}/3",
-                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                color = if (uiState.system.completedSteps == 3) palette.accent else palette.textSecondary,
+                text = if (uiState.system.isProtectionReady) str.badgeReady else str.badgeSetup,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (uiState.system.isProtectionReady) palette.accent else palette.warning,
             )
         }
 
@@ -854,7 +858,7 @@ private fun DevicePage(
                 HorizontalDivider(color = palette.hairlineBorder, modifier = Modifier.padding(horizontal = 16.dp))
                 SetupStepRow(
                     stepNumber = "2",
-                    title = str.stepNotifTitle,
+                    title = "${str.stepNotifTitle} · ${str.optionalBadge}",
                     subtitle = str.stepNotifSub,
                     completed = uiState.system.isNotificationGranted,
                     warning = false,
@@ -865,7 +869,7 @@ private fun DevicePage(
                 HorizontalDivider(color = palette.hairlineBorder, modifier = Modifier.padding(horizontal = 16.dp))
                 SetupStepRow(
                     stepNumber = "3",
-                    title = str.stepBatteryTitle,
+                    title = "${str.stepBatteryTitle} · ${str.optionalBadge}",
                     subtitle = uiState.oemProfile.stepBatterySubtitle,
                     completed = uiState.system.isBatteryIgnored,
                     warning = false,
@@ -965,6 +969,7 @@ private fun MorePage(
     uiState: MainUiState,
     onSelectLanguage: (AppLanguage) -> Unit,
     onSelectTheme: (ThemeMode) -> Unit,
+    onToggleHideNotification: (Boolean) -> Unit,
     onResetAllMetrics: () -> Unit,
     onExportStatsToGmail: () -> Unit,
     onSendFeedbackToGmail: (FeedbackCategory, String, String, Boolean) -> Unit,
@@ -1064,6 +1069,34 @@ private fun MorePage(
                                     },
                                     tagPrefix = "theme_opt",
                                     height = 42.dp,
+                                )
+                            }
+
+                            HorizontalDivider(color = palette.hairlineBorder)
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = str.hideNotificationLabel,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = palette.textPrimary,
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = str.hideNotificationSub,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = palette.textSecondary,
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Switch(
+                                    checked = uiState.config.hidePersistentNotification,
+                                    onCheckedChange = onToggleHideNotification,
+                                    modifier = Modifier.testTag("switch_hide_notification"),
                                 )
                             }
                         }
@@ -1431,7 +1464,7 @@ private fun PreviewV22Dark() {
     NoScrollTheme(darkTheme = true) {
         NoScrollAppRoot(
             uiState = previewUiState(),
-            actions = MainScreenActions({}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, {}, { _, _, _, _ -> }),
+            actions = MainScreenActions({}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, { _, _, _, _ -> }),
         )
     }
 }

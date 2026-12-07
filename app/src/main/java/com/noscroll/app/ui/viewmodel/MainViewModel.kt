@@ -28,16 +28,53 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
+enum class SetupPromptMode {
+    /** Zorunlu izin tamam; kurulum uyarısı gösterilmez. */
+    NONE,
+
+    /** İlk kez kurulum: erişilebilirlik servisi hiç açılmamış. */
+    FIRST_TIME_SETUP,
+
+    /** Daha önce kurulmuş ama bağ kopmuş/kapanmış (ör. MIUI servisi uyuttu). */
+    RECONNECT,
+}
+
 data class SystemStatusState(
     val accessibilityState: AccessibilityBindingState = AccessibilityBindingState.NOT_ENABLED,
     val isNotificationGranted: Boolean = true,
     val isBatteryIgnored: Boolean = false,
+    val hasCompletedSetupOnce: Boolean = false,
 ) {
     val isAccessibilityActive: Boolean
         get() = accessibilityState == AccessibilityBindingState.ACTIVE_BOUND
 
     val isAccessibilityNeedsRebind: Boolean
         get() = accessibilityState == AccessibilityBindingState.ENABLED_BUT_UNBOUND
+
+    /** Korumanın çalışması için gereken TEK zorunlu koşul erişilebilirlik servisidir. */
+    val isProtectionReady: Boolean
+        get() = isAccessibilityActive
+
+    /**
+     * Ana ekranda / sekme noktasında dikkat çekilmesi gereken ZORUNLU bir durum var mı?
+     * Opsiyonel güçlendirme (bildirim + pil) eksikliği buraya dahil DEĞİLDİR; bu, izinlerin
+     * "kendi kendine deaktive oluyor" algısına yol açan asıl kök nedeni ortadan kaldırır.
+     */
+    val needsRequiredAttention: Boolean
+        get() = accessibilityState != AccessibilityBindingState.ACTIVE_BOUND
+
+    /** Opsiyonel güçlendirme (bildirim + pil) adımlarından kaçı eksik — yalnızca Cihaz sekmesinde bilgi amaçlı. */
+    val optionalHardeningRemaining: Int
+        get() = (if (isNotificationGranted) 0 else 1) + (if (isBatteryIgnored) 0 else 1)
+
+    /** Kurulum uyarısının tonu: gösterme / ilk kurulum / (daha önce kurulmuşsa) yeniden bağlan. */
+    val setupPromptMode: SetupPromptMode
+        get() = when (accessibilityState) {
+            AccessibilityBindingState.ACTIVE_BOUND -> SetupPromptMode.NONE
+            AccessibilityBindingState.ENABLED_BUT_UNBOUND -> SetupPromptMode.RECONNECT
+            AccessibilityBindingState.NOT_ENABLED ->
+                if (hasCompletedSetupOnce) SetupPromptMode.RECONNECT else SetupPromptMode.FIRST_TIME_SETUP
+        }
 
     val completedSteps: Int
         get() = (if (isAccessibilityActive) 1 else 0) +
@@ -132,6 +169,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         appSettings.appLanguage = language
     }
 
+    fun setHideNotification(hidden: Boolean) {
+        appSettings.isPersistentNotificationHidden = hidden
+    }
+
     fun resetAllMetrics() {
         appSettings.resetAllMetrics()
     }
@@ -194,6 +235,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             accessibilityState = a11yState,
             isNotificationGranted = notificationGranted,
             isBatteryIgnored = batteryIgnored,
+            hasCompletedSetupOnce = appSettings.isOnboardingCompleted,
         )
     }
 }

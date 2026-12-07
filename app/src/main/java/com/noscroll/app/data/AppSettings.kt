@@ -55,6 +55,7 @@ class AppSettings private constructor(private val context: Context) {
         val pausedUntilTimestamp: Long,
         val themeMode: ThemeMode = ThemeMode.SYSTEM,
         val language: AppLanguage = AppLanguage.TR,
+        val hidePersistentNotification: Boolean = false,
     ) {
         fun isPaused(nowMs: Long = System.currentTimeMillis()): Boolean = nowMs < pausedUntilTimestamp
     }
@@ -73,6 +74,7 @@ class AppSettings private constructor(private val context: Context) {
         const val KEY_PAUSED_UNTIL_TIMESTAMP = "pref_paused_until_timestamp"
         const val KEY_THEME_MODE = "pref_theme_mode"
         const val KEY_APP_LANGUAGE = "pref_app_language"
+        const val KEY_HIDE_PERSISTENT_NOTIFICATION = "pref_hide_persistent_notification"
         const val KEY_BLOCKED_COUNT = "metric_blocked_count"
         const val KEY_TODAY_DATE_KEY = "metric_today_date_key"
         const val KEY_TODAY_BLOCKED_COUNT = "metric_today_blocked_count"
@@ -175,6 +177,19 @@ class AppSettings private constructor(private val context: Context) {
         set(value) {
             if (_config.value.language == value) return
             prefs.edit().putString(KEY_APP_LANGUAGE, value.key).apply()
+            publishConfigChanged()
+        }
+
+    /**
+     * Kalıcı ön plan bildirimi kullanıcı tarafından gizlendi mi?
+     * Açıkken servis foreground bırakılır (bildirim tamamen kaldırılır); MIUI gibi agresif
+     * cihazlarda servisin öldürülme riski artabilir.
+     */
+    var isPersistentNotificationHidden: Boolean
+        get() = _config.value.hidePersistentNotification
+        set(value) {
+            if (_config.value.hidePersistentNotification == value) return
+            prefs.edit().putBoolean(KEY_HIDE_PERSISTENT_NOTIFICATION, value).apply()
             publishConfigChanged()
         }
 
@@ -303,6 +318,7 @@ class AppSettings private constructor(private val context: Context) {
             pausedUntilTimestamp = prefs.getLong(KEY_PAUSED_UNTIL_TIMESTAMP, 0L),
             themeMode = ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, null)),
             language = AppLanguage.fromKey(prefs.getString(KEY_APP_LANGUAGE, null)),
+            hidePersistentNotification = prefs.getBoolean(KEY_HIDE_PERSISTENT_NOTIFICATION, false),
         )
     }
 

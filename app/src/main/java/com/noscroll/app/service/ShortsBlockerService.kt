@@ -69,6 +69,7 @@ class ShortsBlockerService : AccessibilityService() {
             mainHandler.post {
                 stateMachine.resetScreenState()
                 refreshServicePackageFilter()
+                applyNotificationPreference()
             }
         }
     }
@@ -79,7 +80,7 @@ class ShortsBlockerService : AccessibilityService() {
             RuleEngine.init(this)
             appSettings = AppSettings.getInstance(this)
             appSettings.addListener(settingsListener)
-            ServiceNotificationManager.startForegroundProtection(this)
+            applyNotificationPreference()
         } catch (e: Exception) {
             Log.e(TAG, "onCreate sırasında kurtarılabilir hata", e)
         }
@@ -96,6 +97,12 @@ class ShortsBlockerService : AccessibilityService() {
                 appSettings.addListener(settingsListener)
             }
             refreshServicePackageFilter()
+            if (::appSettings.isInitialized) {
+                // Servis sisteme başarıyla bağlandı: kurulum en az bir kez tamamlanmış sayılır.
+                // Böylece sonraki geçici kopmalar "hiç izin vermemişsin" paniği yerine
+                // sakin "yeniden bağlan" tonuyla gösterilir.
+                appSettings.isOnboardingCompleted = true
+            }
             Log.i(TAG, "ShortsBlockerService bağlandı ve dinamik paket filtresi uygulandı.")
         } catch (e: Exception) {
             Log.e(TAG, "onServiceConnected sırasında hata", e)
@@ -312,10 +319,19 @@ class ShortsBlockerService : AccessibilityService() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         try {
-            ServiceNotificationManager.startForegroundProtection(this)
+            applyNotificationPreference()
         } catch (e: Exception) {
             Log.w(TAG, "onTaskRemoved FGS uyarısı: ${e.message}")
         }
+    }
+
+    /**
+     * Kullanıcının kalıcı bildirim tercihine göre foreground bildirimini uygular veya kaldırır.
+     * Hiçbir koşulda servisi çökertmemeli; hata durumunda servis standart bağ ile devam eder.
+     */
+    private fun applyNotificationPreference() {
+        val hidden = if (::appSettings.isInitialized) appSettings.isPersistentNotificationHidden else false
+        ServiceNotificationManager.startForegroundProtection(this, hidden)
     }
 
     override fun onInterrupt() {
